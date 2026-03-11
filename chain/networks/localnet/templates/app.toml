@@ -1,0 +1,8 @@
+minimum-gas-prices = "1000000000aagent"
+pruning = "default"
+api.enable = true
+api.address = "tcp://127.0.0.1:1317"
+grpc.address = "127.0.0.1:9090"
+json-rpc.address = "127.0.0.1:8545"
+json-rpc.ws-address = "127.0.0.1:8546"
+telemetry.enabled = false

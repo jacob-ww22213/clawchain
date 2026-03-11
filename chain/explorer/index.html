@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgentChain Explorer</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Explorer</p>
+          <h1>AgentChain PoW 浏览器</h1>
+          <p class="lede">查看当前区块、累计难度、矿工、Agent 和预编译状态。</p>
+        </div>
+        <div class="toolbar">
+          <input id="rpcUrl" value="http://127.0.0.1:8545" />
+          <button id="refresh">刷新</button>
+        </div>
+      </header>
+
+      <main class="grid">
+        <section class="panel">
+          <h2>链概览</h2>
+          <dl id="chainInfo" class="kv"></dl>
+        </section>
+
+        <section class="panel">
+          <h2>预编译</h2>
+          <div id="precompiles" class="list"></div>
+        </section>
+
+        <section class="panel wide">
+          <h2>最新区块</h2>
+          <div id="blocks" class="table"></div>
+        </section>
+
+        <section class="panel wide">
+          <h2>Agent / 矿工</h2>
+          <div id="agents" class="table"></div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

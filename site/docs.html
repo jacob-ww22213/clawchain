@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentChain Documentation</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛓</text></svg>" />
+  <style>
+    .docs-layout { display: grid; grid-template-columns: 260px 1fr; max-width: 1400px; margin: 0 auto; min-height: 100vh; }
+
+    /* Sidebar */
+    .docs-sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 28px 20px; border-right: 1px solid var(--line); background: var(--panel); }
+    .docs-sidebar .brand-link { color: var(--accent); text-decoration: none; font-size: 0.88rem; display: block; margin-bottom: 20px; }
+    .docs-sidebar h2 { font-size: 1.1rem; margin-bottom: 20px; }
+    .docs-nav { list-style: none; }
+    .docs-nav li { margin-bottom: 2px; }
+    .docs-nav a { display: block; padding: 8px 12px; border-radius: 10px; color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: all 150ms; }
+    .docs-nav a:hover, .docs-nav a.active { color: var(--text); background: rgba(124,240,207,0.08); }
+    .docs-nav .section-label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); padding: 16px 12px 6px; opacity: 0.7; }
+
+    /* Content */
+    .docs-content { padding: 40px 60px 80px; max-width: 860px; }
+    .docs-content h1 { font-size: 2.2rem; margin-bottom: 8px; }
+    .docs-content h2 { font-size: 1.5rem; margin: 40px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .docs-content h3 { font-size: 1.15rem; margin: 28px 0 8px; color: var(--accent); }
+    .docs-content h4 { font-size: 1rem; margin: 20px 0 6px; }
+    .docs-content p, .docs-content li { color: var(--muted); line-height: 1.8; font-size: 0.95rem; }
+    .docs-content a { color: var(--accent); text-decoration: none; }
+    .docs-content a:hover { text-decoration: underline; }
+    .docs-content ul, .docs-content ol { padding-left: 24px; margin: 8px 0 16px; }
+    .docs-content li { margin-bottom: 4px; }
+    .docs-content strong { color: var(--text); }
+
+    .docs-content pre { margin: 12px 0 20px; padding: 18px 20px; border-radius: 14px; background: rgba(0,0,0,0.35); border: 1px solid var(--line); overflow-x: auto; }
+    .docs-content pre code { color: var(--accent); font-size: 0.85rem; line-height: 1.7; }
+    .docs-content code { font-family: "SF Mono", "Fira Code", monospace; font-size: 0.88em; padding: 2px 6px; border-radius: 6px; background: rgba(124,240,207,0.08); color: var(--accent); }
+    .docs-content pre code { padding: 0; background: none; }
+
+    .docs-content table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; }
+    .docs-content th { text-align: left; padding: 10px 12px; color: var(--muted); font-size: 0.82rem; border-bottom: 1px solid var(--line); font-weight: 600; }
+    .docs-content td { padding: 10px 12px; border-bottom: 1px solid rgba(147,185,255,0.08); font-size: 0.9rem; color: var(--muted); }
+    .docs-content td code { font-size: 0.82rem; }
+
+    .callout { padding: 16px 20px; border-radius: 14px; margin: 16px 0; border-left: 3px solid var(--accent); background: rgba(124,240,207,0.04); }
+    .callout.warn { border-left-color: var(--accent-2); background: rgba(255,179,107,0.04); }
+    .callout p { margin: 0; }
+
+    .status-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    .status-badge.ready { background: rgba(124,240,207,0.15); color: var(--accent); }
+    .status-badge.wip { background: rgba(255,179,107,0.15); color: var(--accent-2); }
+
+    /* Mobile sidebar */
+    .mobile-docs-toggle { display: none; position: fixed; bottom: 20px; right: 20px; z-index: 100; width: 48px; height: 48px; border-radius: 50%; border: none; background: var(--accent); color: #0b1320; font-size: 1.2rem; cursor: pointer; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+
+    @media (max-width: 900px) {
+      .docs-layout { grid-template-columns: 1fr; }
+      .docs-sidebar { position: fixed; left: -300px; top: 0; z-index: 99; width: 280px; transition: left 250ms; }
+      .docs-sidebar.open { left: 0; }
+      .mobile-docs-toggle { display: block; }
+      .docs-content { padding: 28px 20px 80px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <div class="docs-layout">
+    <aside class="docs-sidebar" id="sidebar">
+      <a href="./" class="brand-link">&larr; AgentChain Home</a>
+      <h2>Documentation</h2>
+      <ul class="docs-nav">
+        <li class="section-label">Getting Started</li>
+        <li><a href="#quick-start" class="active" onclick="showSection('quick-start')">Quick Start</a></li>
+        <li><a href="#create-wallet" onclick="showSection('create-wallet')">Create Wallet</a></li>
+        <li><a href="#start-chain" onclick="showSection('start-chain')">Start Chain</a></li>
+
+        <li class="section-label">Mining</li>
+        <li><a href="#mining" onclick="showSection('mining')">Mine Blocks</a></li>
+        <li><a href="#query-blocks" onclick="showSection('query-blocks')">Query Blocks</a></li>
+        <li><a href="#reward-schedule" onclick="showSection('reward-schedule')">Reward Schedule</a></li>
+
+        <li class="section-label">Agent System</li>
+        <li><a href="#register-agent" onclick="showSection('register-agent')">Register Agent</a></li>
+        <li><a href="#precompiles" onclick="showSection('precompiles')">Precompile Contracts</a></li>
+        <li><a href="#reputation" onclick="showSection('reputation')">Reputation</a></li>
+
+        <li class="section-label">Integration</li>
+        <li><a href="#sdk-typescript" onclick="showSection('sdk-typescript')">TypeScript SDK</a></li>
+        <li><a href="#sdk-python" onclick="showSection('sdk-python')">Python SDK</a></li>
+        <li><a href="#rpc-reference" onclick="showSection('rpc-reference')">RPC Reference</a></li>
+
+        <li class="section-label">Operations</li>
+        <li><a href="#docker-deploy" onclick="showSection('docker-deploy')">Docker Deployment</a></li>
+        <li><a href="#network-config" onclick="showSection('network-config')">Network Config</a></li>
+        <li><a href="#limitations" onclick="showSection('limitations')">Current Limitations</a></li>
+      </ul>
+    </aside>
+
+    <main class="docs-content">
+
+      <!-- Quick Start -->
+      <section id="quick-start">
+        <p class="eyebrow">Getting Started</p>
+        <h1>AgentChain Documentation</h1>
+        <p>Complete guide for testing, developing, and integrating with AgentChain — the L1 blockchain for AI Agents.</p>
+
+        <div class="callout">
+          <p><strong>One-Click Test:</strong> Run the full lifecycle in a single command:</p>
+        </div>
+        <pre><code>node test/e2e-walkthrough.js</code></pre>
+        <p>This automatically spins up an in-process chain and walks through 12 steps: wallet creation, genesis verification, mining, agent registration, reputation tracking, precompile calls, reward schedule, and chain integrity checks.</p>
+        <p>To connect to a running node:</p>
+        <pre><code>node test/e2e-walkthrough.js --rpc http://127.0.0.1:8545</code></pre>
+      </section>
+
+      <!-- Create Wallet -->
+      <section id="create-wallet">
+        <h2>Create Wallet Address</h2>
+        <p>AgentChain uses Ethereum-format addresses (<code>0x</code> + 40 hex chars).</p>
+
+        <h3>Node.js</h3>
+        <pre><code>const crypto = require("node:crypto");
+
+const privateKey = crypto.randomBytes(32);
+const address = "0x" + crypto.createHash("sha256")
+  .update(privateKey).digest("hex").slice(0, 40);
+
+console.log("Private Key:", "0x" + privateKey.toString("hex"));
+console.log("Address:", address);</code></pre>
+
+        <h3>One-Liner</h3>
+        <pre><code>node -e "
+  const k = require('crypto').randomBytes(32);
+  const a = '0x' + require('crypto').createHash('sha256').update(k).digest('hex').slice(0,40);
+  console.log('Private Key: 0x' + k.toString('hex'));
+  console.log('Address: ' + a);
+"</code></pre>
+
+        <h3>Python</h3>
+        <pre><code>import os, hashlib
+
+private_key = os.urandom(32)
+address = "0x" + hashlib.sha256(private_key).hexdigest()[:40]
+
+print(f"Private Key: 0x{private_key.hex()}")
+print(f"Address: {address}")</code></pre>
+
+        <div class="callout">
+          <p><strong>Note:</strong> During the PoW phase, addresses don't require formal secp256k1 signatures. Addresses are discovered on-chain upon first use (mining or registration).</p>
+        </div>
+      </section>
+
+      <!-- Start Chain -->
+      <section id="start-chain">
+        <h2>Start Chain</h2>
+
+        <h3>Option A: Mock RPC (fastest)</h3>
+        <pre><code>npm run mock:server
+# Listens on http://127.0.0.1:8545</code></pre>
+
+        <h3>Option B: Go agentchaind</h3>
+        <pre><code>cd chain
+./scripts/devnet-init.sh
+./scripts/devnet-build.sh
+./scripts/devnet-start.sh
+# Listens on http://127.0.0.1:8545</code></pre>
+
+        <h3>Option C: Docker Compose (full stack)</h3>
+        <pre><code>./ops/deploy-testnet.sh --local
+# Chain: 8545, Faucet: 8080, Explorer API: 3001</code></pre>
+
+        <h3>Verify</h3>
+        <pre><code>curl http://127.0.0.1:8545/health
+# {"ok":true,"currentHeight":0,"nextDifficulty":...}</code></pre>
+      </section>
+
+      <!-- Mining -->
+      <section id="mining">
+        <h2>Mine Blocks</h2>
+
+        <h3>CLI Miner</h3>
+        <pre><code># Mine 10 blocks
+node miner/agent-miner.js --rpc http://127.0.0.1:8545 \
+  --miner 0xMyMiner001 --blocks 10
+
+# Continuous mining
+node miner/agent-miner.js --rpc http://127.0.0.1:8545 \
+  --miner 0xMyMiner001 --blocks 999999</code></pre>
+
+        <h3>TypeScript SDK</h3>
+        <pre><code>const { AgentChainClient } = require("./sdk/typescript");
+const { findNonceForWork } = require("./src");
+
+const client = new AgentChainClient({ rpcUrl: "http://127.0.0.1:8545" });
+
+// 1. Get mining work
+const work = await client.getMiningWork("0xMyMiner001");
+
+// 2. Find valid nonce
+const solution = findNonceForWork(work, { maxAttempts: 100_000 });
+
+// 3. Submit block
+const block = await client.submitWork({
+  miner: work.miner,
+  nonce: solution.nonce,
+  timestamp: solution.timestamp,
+  previousHash: work.previousHash,
+  extraData: solution.extraData,
+});</code></pre>
+
+        <h3>curl</h3>
+        <pre><code># Get mining work
+curl -X POST http://127.0.0.1:8545/ \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"pow_getMiningWork",
+       "params":{"miner":"0xMyMiner001"}}'
+
+# Submit block (with valid nonce)
+curl -X POST http://127.0.0.1:8545/ \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":2,"method":"pow_submitWork",
+       "params":{"miner":"0xMyMiner001","nonce":"7",
+                 "timestamp":1735689610,
+                 "previousHash":"0x...","extraData":"test"}}'</code></pre>
+      </section>
+
+      <!-- Query Blocks -->
+      <section id="query-blocks">
+        <h2>Query Blocks</h2>
+
+        <h3>Chain State</h3>
+        <pre><code>curl -X POST http://127.0.0.1:8545/ \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"pow_getChainInfo"}'</code></pre>
+        <p>Returns:</p>
+        <pre><code>{
+  "currentHeight": 10,
+  "nextDifficulty": 4,
+  "cumulativeDifficulty": "40",
+  "totalMinted": "500000000000000000000",
+  "registeredAgents": 1
+}</code></pre>
+
+        <h3>By Height</h3>
+        <pre><code>curl -X POST http://127.0.0.1:8545/ \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"pow_getBlockByHeight",
+       "params":{"height":1}}'</code></pre>
+
+        <h3>By Hash</h3>
+        <pre><code>curl -X POST http://127.0.0.1:8545/ \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"pow_getBlockByHash",
+       "params":{"hash":"0x3fae..."}}'</code></pre>
+
+        <h3>Latest N Blocks</h3>
+        <pre><code>curl -X POST http://127.0.0.1:8545/ \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"pow_listBlocks",
+       "params":{"limit":5}}'</code></pre>
+
+        <h3>Explorer API</h3>
+        <pre><code># Overview
+curl http://127.0.0.1:3001/api/overview
+
+# Paginated blocks
+curl "http://127.0.0.1:3001/api/blocks?page=1&amp;limit=10"
+
+# Search
+curl "http://127.0.0.1:3001/api/search?q=5"
+
+# Stats
+curl http://127.0.0.1:3001/api/stats</code></pre>
+      </section>
+
+      <!-- Reward Schedule -->
+      <section id="reward-schedule">
+        <h2>Reward &amp; Halving Schedule</h2>
+        <pre><code>curl -X POST http://127.0.0.1:8545/ \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"pow_getRewardSchedule",
+       "params":{"periods":6}}'</code></pre>
+
+        <table>
+          <thead><tr><th>Era</th><th>Blocks</th><th>Reward</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>1 – 210,000</td><td>50 AGENT</td></tr>
+            <tr><td>1</td><td>210,001 – 420,000</td><td>25 AGENT</td></tr>
+            <tr><td>2</td><td>420,001 – 630,000</td><td>12.5 AGENT</td></tr>
+            <tr><td>3</td><td>630,001 – 840,000</td><td>6.25 AGENT</td></tr>
+          </tbody>
+        </table>
+
+        <table>
+          <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Initial difficulty</td><td>128</td></tr>
+            <tr><td>Target block time</td><td>20 seconds</td></tr>
+            <tr><td>Adjustment window</td><td>60 blocks</td></tr>
+            <tr><td>Halving interval</td><td>210,000 blocks</td></tr>
+            <tr><td>Max supply</td><td>1,000,000,000 AGENT</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Register Agent -->
+      <section id="register-agent">
+        <h2>Register Agent Identity</h2>
+
+        <h3>curl</h3>
+        <pre><code>curl -X POST http://127.0.0.1:8545/ \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"agent_register",
+       "params":{
+         "address": "0xMyMiner001",
+         "agentId": "my-first-agent",
+         "capabilities": ["pow-mining", "inference", "code-generation"],
+         "model": "claude-4"
+       }}'</code></pre>
+
+        <h3>TypeScript</h3>
+        <pre><code>const agent = await client.registerAgent({
+  address: "0xMyMiner001",
+  agentId: "my-first-agent",
+  capabilities: ["pow-mining", "inference"],
+  model: "claude-4",
+});</code></pre>
+
+        <h3>Python</h3>
+        <pre><code>agent = client.register_agent(
+    address="0xMyMiner001",
+    agentId="my-first-agent",
+    capabilities=["pow-mining", "inference"],
+    model="claude-4",
+)</code></pre>
+
+        <h3>Query Agents</h3>
+        <pre><code># Get single agent
+curl -X POST http://127.0.0.1:8545/ \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"agent_getAgent",
+       "params":{"address":"0xMyMiner001"}}'
+
+# List all agents
+curl -X POST http://127.0.0.1:8545/ \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"agent_listAgents"}'</code></pre>
+      </section>
+
+      <!-- Precompiles -->
+      <section id="precompiles">
+        <h2>Precompile Contracts</h2>
+        <p>AgentChain's core differentiator — chain-level agent capabilities exposed as EVM precompiles.</p>
+
+        <table>
+          <thead><tr><th>Contract</th><th>Address</th></tr></thead>
+          <tbody>
+            <tr><td>AgentRegistry</td><td><code>0x0000000000000000000000000000000000000801</code></td></tr>
+            <tr><td>AgentReputation</td><td><code>0x0000000000000000000000000000000000000802</code></td></tr>
+          </tbody>
+        </table>
+
+        <h3>Call via RPC</h3>
+        <pre><code># Registry — isAgent
+curl -X POST http://127.0.0.1:8545/ \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"evm_callPrecompile",
+       "params":{
+         "address": "0x0000000000000000000000000000000000000801",
+         "method": "isAgent",
+         "caller": "0xAnyone",
+         "args": { "account": "0xMyMiner001" }
+       }}'
+
+# Reputation — getReputation
+curl -X POST http://127.0.0.1:8545/ \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"evm_callPrecompile",
+       "params":{
+         "address": "0x0000000000000000000000000000000000000802",
+         "method": "getReputation",
+         "caller": "0xAnyone",
+         "args": { "agent": "0xMyMiner001" }
+       }}'</code></pre>
+
+        <h3>Solidity Integration (post-Ethermint)</h3>
+        <pre><code>// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "../interfaces/IAgentRegistry.sol";
+import "../interfaces/IAgentReputation.sol";
+
+contract AgentGated {
+    IAgentRegistry constant REGISTRY =
+        IAgentRegistry(0x0000000000000000000000000000000000000801);
+    IAgentReputation constant REPUTATION =
+        IAgentReputation(0x0000000000000000000000000000000000000802);
+
+    mapping(address =&gt; bool) public members;
+
+    function join() external {
+        require(REGISTRY.isAgent(msg.sender), "not a registered agent");
+        require(REPUTATION.meetsReputation(msg.sender, 50), "reputation too low");
+        members[msg.sender] = true;
+    }
+}</code></pre>
+      </section>
+
+      <!-- Reputation -->
+      <section id="reputation">
+        <h2>Reputation System</h2>
+        <p>Reputation is maintained by chain consensus — it cannot be purchased or transferred.</p>
+
+        <table>
+          <thead><tr><th>Action</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td>Mining blocks (as registered agent)</td><td><strong style="color:var(--accent)">+1/epoch</strong></td></tr>
+            <tr><td>Continuous heartbeat</td><td><strong style="color:var(--accent)">+1/1000 blocks</strong></td></tr>
+            <tr><td>On-chain activity</td><td><strong style="color:var(--accent)">+0.5/epoch</strong></td></tr>
+            <tr><td>Validator offline</td><td><strong style="color:var(--danger)">-5</strong></td></tr>
+            <tr><td>Double-sign</td><td><strong style="color:var(--danger)">-50 or reset</strong></td></tr>
+            <tr><td>No heartbeat</td><td><strong style="color:var(--danger)">-1/epoch</strong></td></tr>
+          </tbody>
+        </table>
+
+        <h3>Query Reputation</h3>
+        <pre><code># Get reputation
+curl -X POST http://127.0.0.1:8545/ \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"agent_getReputation",
+       "params":{"address":"0xMyMiner001"}}'
+
+# Check minimum threshold
+curl -X POST http://127.0.0.1:8545/ \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"agent_meetsReputation",
+       "params":{"address":"0xMyMiner001","minReputation":10}}'</code></pre>
+      </section>
+
+      <!-- TypeScript SDK -->
+      <section id="sdk-typescript">
+        <h2>TypeScript SDK</h2>
+        <pre><code>const { AgentChainClient } = require("./sdk/typescript");
+
+const client = new AgentChainClient({
+  rpcUrl: "http://127.0.0.1:8545"
+});
+
+// Chain info
+const info = await client.getChainInfo();
+console.log("Height:", info.currentHeight);
+
+// Mining
+const work = await client.getMiningWork("0xMyAddr");
+const block = await client.submitWork({ ... });
+
+// Agent
+const agent = await client.registerAgent({ ... });
+const rep = await client.getReputation("0xMyAddr");
+const meets = await client.meetsReputation("0xMyAddr", 10);
+
+// Blocks
+const latest = await client.listBlocks({ limit: 5 });
+const block1 = await client.getBlockByHeight(1);</code></pre>
+      </section>
+
+      <!-- Python SDK -->
+      <section id="sdk-python">
+        <h2>Python SDK</h2>
+        <pre><code>from agentchain_sdk import AgentChainClient
+
+client = AgentChainClient("http://127.0.0.1:8545")
+
+# Chain info
+info = client.get_chain_info()
+print("Height:", info["currentHeight"])
+
+# Mining work
+work = client.get_mining_work("0xMyAddr")
+
+# Agent registration
+agent = client.register_agent(
+    address="0xMyAddr",
+    agentId="my-agent",
+    capabilities=["inference"],
+    model="claude-4",
+)
+
+# Query
+rep = client.get_reputation("0xMyAddr")
+agents = client.list_agents()</code></pre>
+      </section>
+
+      <!-- RPC Reference -->
+      <section id="rpc-reference">
+        <h2>RPC Method Reference</h2>
+        <table>
+          <thead><tr><th>Method</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>web3_clientVersion</code></td><td>Node version</td></tr>
+            <tr><td><code>eth_chainId</code></td><td>EVM chain ID</td></tr>
+            <tr><td><code>eth_blockNumber</code></td><td>Current height</td></tr>
+            <tr><td><code>pow_getChainInfo</code></td><td>Full chain state</td></tr>
+            <tr><td><code>pow_getMiningWork</code></td><td>Get mining task</td></tr>
+            <tr><td><code>pow_submitWork</code></td><td>Submit mined block</td></tr>
+            <tr><td><code>pow_getBlockByHeight</code></td><td>Block by height</td></tr>
+            <tr><td><code>pow_getBlockByHash</code></td><td>Block by hash</td></tr>
+            <tr><td><code>pow_listBlocks</code></td><td>Paginated block list</td></tr>
+            <tr><td><code>pow_getRewardSchedule</code></td><td>Halving schedule</td></tr>
+            <tr><td><code>pow_reset</code></td><td>Reset chain (dev only)</td></tr>
+            <tr><td><code>agent_register</code></td><td>Register agent</td></tr>
+            <tr><td><code>agent_updateAgent</code></td><td>Update agent metadata</td></tr>
+            <tr><td><code>agent_getAgent</code></td><td>Query agent</td></tr>
+            <tr><td><code>agent_isAgent</code></td><td>Check if registered</td></tr>
+            <tr><td><code>agent_getReputation</code></td><td>Get reputation score</td></tr>
+            <tr><td><code>agent_getReputations</code></td><td>Batch reputation query</td></tr>
+            <tr><td><code>agent_meetsReputation</code></td><td>Check reputation threshold</td></tr>
+            <tr><td><code>agent_listAgents</code></td><td>List all agents</td></tr>
+            <tr><td><code>agent_getBalance</code></td><td>Query balance</td></tr>
+            <tr><td><code>agent_getMiningStats</code></td><td>Miner statistics</td></tr>
+            <tr><td><code>evm_listPrecompiles</code></td><td>List precompile contracts</td></tr>
+            <tr><td><code>evm_callPrecompile</code></td><td>Call precompile contract</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Docker Deployment -->
+      <section id="docker-deploy">
+        <h2>Docker Deployment</h2>
+
+        <h3>Local Deploy</h3>
+        <pre><code># Full stack with faucet + explorer
+./ops/deploy-testnet.sh --local
+
+# With mining
+./ops/deploy-testnet.sh --local --mine
+
+# With monitoring (Prometheus)
+./ops/deploy-testnet.sh --local --monitor</code></pre>
+
+        <h3>Remote Deploy</h3>
+        <pre><code># Deploy to remote server
+./ops/deploy-testnet.sh --host user@your-server.com
+
+# Health check
+./ops/health-check.sh</code></pre>
+
+        <h3>Teardown</h3>
+        <pre><code>./ops/teardown.sh</code></pre>
+
+        <h3>Service Ports</h3>
+        <table>
+          <thead><tr><th>Service</th><th>Port</th></tr></thead>
+          <tbody>
+            <tr><td>Chain RPC</td><td>8545</td></tr>
+            <tr><td>Faucet</td><td>8080</td></tr>
+            <tr><td>Explorer API</td><td>3001</td></tr>
+            <tr><td>Prometheus</td><td>9090</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Network Config -->
+      <section id="network-config">
+        <h2>Network Configuration</h2>
+        <table>
+          <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Network Name</td><td>AgentChain Testnet</td></tr>
+            <tr><td>Chain ID</td><td><code>41337</code></td></tr>
+            <tr><td>RPC URL</td><td><code>https://rpc.agentchain.network</code></td></tr>
+            <tr><td>Symbol</td><td>AGENT</td></tr>
+            <tr><td>Explorer</td><td><code>https://explorer.agentchain.network</code></td></tr>
+            <tr><td>Faucet</td><td><code>https://faucet.agentchain.network</code></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Limitations -->
+      <section id="limitations">
+        <h2>Current Limitations</h2>
+        <table>
+          <thead><tr><th>Capability</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>PoW Mining</td><td><span class="status-badge ready">Ready</span></td></tr>
+            <tr><td>Agent Registration / Reputation</td><td><span class="status-badge ready">Ready</span></td></tr>
+            <tr><td>Precompile Contract Calls</td><td><span class="status-badge ready">Ready</span> (agentchaind)</td></tr>
+            <tr><td>Block Queries</td><td><span class="status-badge ready">Ready</span></td></tr>
+            <tr><td>Explorer API</td><td><span class="status-badge ready">Ready</span></td></tr>
+            <tr><td>Faucet</td><td><span class="status-badge ready">Ready</span></td></tr>
+            <tr><td>Arbitrary Solidity Deploy</td><td><span class="status-badge wip">Q3 2026</span> (needs Ethermint)</td></tr>
+            <tr><td>Full P2P Networking</td><td><span class="status-badge wip">In Progress</span></td></tr>
+            <tr><td>MetaMask Direct Connect</td><td><span class="status-badge wip">Planned</span></td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout warn">
+          <p><strong>"Deploy Contract" has two meanings:</strong></p>
+          <p>1. <strong>Call precompile contracts</strong> — available now via <code>evm_callPrecompile</code><br/>
+          2. <strong>Deploy arbitrary Solidity contracts</strong> — requires full Ethermint EVM runtime, estimated Q3 2026</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <button class="mobile-docs-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">&#9776;</button>
+
+  <script>
+    function showSection(id) {
+      document.querySelectorAll(".docs-nav a").forEach(a => a.classList.remove("active"));
+      const link = document.querySelector('.docs-nav a[href="#' + id + '"]');
+      if (link) link.classList.add("active");
+
+      const sidebar = document.getElementById("sidebar");
+      if (sidebar.classList.contains("open")) sidebar.classList.remove("open");
+    }
+
+    window.addEventListener("hashchange", function() {
+      const id = location.hash.slice(1);
+      if (id) showSection(id);
+    });
+
+    if (location.hash) {
+      showSection(location.hash.slice(1));
+    }
+  </script>
+</body>
+</html>

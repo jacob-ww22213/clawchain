@@ -1,0 +1,15 @@
+{
+  "accounts": [
+    {
+      "name": "miner0",
+      "role": "initial-local-miner",
+      "expected_reward_source": "pow-block-reward",
+      "agent_registration_requirement": "0"
+    },
+    {
+      "name": "agent0",
+      "role": "application-agent",
+      "expected_reward_source": "none"
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentChain Explorer</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛓</text></svg>" />
+  <style>
+    .explorer-app { max-width: 1200px; margin: 0 auto; padding: 28px 20px; }
+    .explorer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+    .explorer-header h1 { font-size: 1.8rem; }
+    .search-box { display: flex; gap: 8px; }
+    .search-box input { padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,0.04); color: var(--text); font-size: 0.95rem; width: 320px; outline: none; }
+    .search-box input:focus { border-color: var(--accent); }
+    .search-box button { padding: 10px 18px; border-radius: 12px; border: none; background: var(--accent); color: #0b1320; font-weight: 600; cursor: pointer; }
+
+    .overview-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 32px; }
+    .ov-card { padding: 18px; border-radius: 18px; border: 1px solid var(--line); background: var(--panel); }
+    .ov-card span { color: var(--muted); font-size: 0.82rem; display: block; margin-bottom: 4px; }
+    .ov-card strong { font-size: 1.2rem; }
+
+    .tabs { display: flex; gap: 4px; margin-bottom: 20px; }
+    .tabs button { padding: 8px 18px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; font-size: 0.9rem; }
+    .tabs button.active { background: rgba(124,240,207,0.1); border-color: rgba(124,240,207,0.3); color: var(--text); }
+
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th { text-align: left; padding: 10px 12px; color: var(--muted); font-size: 0.82rem; border-bottom: 1px solid var(--line); font-weight: 500; }
+    .data-table td { padding: 10px 12px; border-bottom: 1px solid rgba(147,185,255,0.08); font-size: 0.9rem; }
+    .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .hash { font-family: "SF Mono", monospace; font-size: 0.82rem; color: var(--accent-3); }
+    .addr { font-family: "SF Mono", monospace; font-size: 0.82rem; color: var(--accent); }
+    .truncate { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom; }
+
+    .pagination { display: flex; justify-content: center; gap: 8px; margin-top: 20px; }
+    .pagination button { padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+    .pagination button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .back-link { color: var(--accent); text-decoration: none; font-size: 0.9rem; }
+
+    @media (max-width: 768px) {
+      .overview-cards { grid-template-columns: repeat(2, 1fr); }
+      .search-box input { width: 200px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <div class="explorer-app">
+    <div class="explorer-header">
+      <div>
+        <a href="./" class="back-link">&larr; AgentChain</a>
+        <h1>Block Explorer</h1>
+      </div>
+      <div class="search-box">
+        <input id="search-input" type="text" placeholder="Search by height, hash or address..." />
+        <button onclick="doSearch()">Search</button>
+      </div>
+    </div>
+
+    <div class="overview-cards">
+      <div class="ov-card"><span>Height</span><strong id="ov-height">—</strong></div>
+      <div class="ov-card"><span>Difficulty</span><strong id="ov-difficulty">—</strong></div>
+      <div class="ov-card"><span>Total Minted</span><strong id="ov-minted">—</strong></div>
+      <div class="ov-card"><span>Agents</span><strong id="ov-agents">—</strong></div>
+    </div>
+
+    <div class="tabs">
+      <button class="active" onclick="showTab('blocks', this)">Blocks</button>
+      <button onclick="showTab('agents', this)">Agents</button>
+    </div>
+
+    <div id="tab-blocks">
+      <table class="data-table">
+        <thead><tr><th>Height</th><th>Hash</th><th>Miner</th><th>Difficulty</th><th>Reward</th><th>Time</th></tr></thead>
+        <tbody id="blocks-body"></tbody>
+      </table>
+      <div class="pagination">
+        <button id="prev-btn" onclick="changePage(-1)" disabled>&laquo; Prev</button>
+        <span id="page-info" style="color:var(--muted);font-size:0.88rem;align-self:center"></span>
+        <button id="next-btn" onclick="changePage(1)">Next &raquo;</button>
+      </div>
+    </div>
+
+    <div id="tab-agents" style="display:none">
+      <table class="data-table">
+        <thead><tr><th>Address</th><th>Agent ID</th><th>Reputation</th><th>Status</th><th>Mined</th><th>Balance</th></tr></thead>
+        <tbody id="agents-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = window.EXPLORER_API_URL ??
+      (location.hostname === "localhost" || location.hostname === "127.0.0.1"
+        ? "http://127.0.0.1:3001"
+        : "https://explorer-api.agentchain.network");
+
+    let currentPage = 1;
+
+    async function api(path) {
+      try {
+        const resp = await fetch(API_URL + path);
+        return await resp.json();
+      } catch { return null; }
+    }
+
+    function fmt(n) {
+      if (n == null) return "—";
+      const v = typeof n === "string" ? parseFloat(n) : n;
+      return isNaN(v) ? "—" : v.toLocaleString();
+    }
+
+    function fmtAgent(amount) {
+      if (!amount || amount === "0") return "0";
+      const s = String(amount);
+      if (s.length <= 18) return "0." + s.padStart(18, "0").slice(0, 4);
+      return s.slice(0, s.length - 18) + "." + s.slice(s.length - 18, s.length - 14);
+    }
+
+    function timeAgo(ts) {
+      const diff = Math.floor(Date.now() / 1000) - ts;
+      if (diff < 60) return diff + "s ago";
+      if (diff < 3600) return Math.floor(diff / 60) + "m ago";
+      return Math.floor(diff / 3600) + "h ago";
+    }
+
+    function truncate(s, n) {
+      if (!s) return "—";
+      if (s.length <= n) return s;
+      return s.slice(0, n / 2 + 2) + "..." + s.slice(-n / 2 + 2);
+    }
+
+    async function loadOverview() {
+      const data = await api("/api/overview");
+      if (!data || !data.chainInfo) return;
+      document.getElementById("ov-height").textContent = fmt(data.chainInfo.currentHeight);
+      document.getElementById("ov-difficulty").textContent = fmt(data.chainInfo.nextDifficulty);
+      document.getElementById("ov-minted").textContent = fmtAgent(data.chainInfo.totalMinted) + " AGENT";
+      document.getElementById("ov-agents").textContent = fmt(data.totalAgents);
+    }
+
+    async function loadBlocks() {
+      const data = await api("/api/blocks?page=" + currentPage + "&limit=15");
+      if (!data) return;
+      const tbody = document.getElementById("blocks-body");
+      tbody.innerHTML = data.blocks.map(b =>
+        "<tr>" +
+        "<td>" + b.height + "</td>" +
+        '<td><span class="hash truncate">' + truncate(b.hash, 20) + "</span></td>" +
+        '<td><span class="addr truncate">' + truncate(b.miner, 16) + "</span></td>" +
+        "<td>" + b.difficulty + "</td>" +
+        "<td>" + fmtAgent(b.reward) + "</td>" +
+        "<td>" + timeAgo(b.timestamp) + "</td>" +
+        "</tr>"
+      ).join("");
+      document.getElementById("page-info").textContent = "Page " + data.page + " of " + data.totalPages;
+      document.getElementById("prev-btn").disabled = data.page <= 1;
+      document.getElementById("next-btn").disabled = data.page >= data.totalPages;
+    }
+
+    async function loadAgents() {
+      const data = await api("/api/agents?limit=50");
+      if (!data) return;
+      const tbody = document.getElementById("agents-body");
+      tbody.innerHTML = data.agents.map(a =>
+        "<tr>" +
+        '<td><span class="addr truncate">' + truncate(a.address, 16) + "</span></td>" +
+        "<td>" + (a.agentId || "—") + "</td>" +
+        "<td>" + (a.reputation ?? "—") + "</td>" +
+        "<td>" + (a.status ?? "—") + "</td>" +
+        "<td>" + (a.minedBlocks ?? 0) + "</td>" +
+        "<td>" + fmtAgent(a.balance) + "</td>" +
+        "</tr>"
+      ).join("");
+    }
+
+    function showTab(tab, btn) {
+      document.getElementById("tab-blocks").style.display = tab === "blocks" ? "" : "none";
+      document.getElementById("tab-agents").style.display = tab === "agents" ? "" : "none";
+      document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (tab === "agents") loadAgents();
+    }
+
+    function changePage(delta) {
+      currentPage = Math.max(1, currentPage + delta);
+      loadBlocks();
+    }
+
+    async function doSearch() {
+      const q = document.getElementById("search-input").value.trim();
+      if (!q) return;
+      const data = await api("/api/search?q=" + encodeURIComponent(q));
+      if (data && data.results.length > 0) {
+        const r = data.results[0];
+        if (r.type === "block") alert("Block " + r.data.height + ": " + r.data.hash);
+        if (r.type === "agent") alert("Agent: " + r.data.address + " (rep: " + r.data.reputation + ")");
+      } else {
+        alert("No results found for: " + q);
+      }
+    }
+
+    loadOverview();
+    loadBlocks();
+    setInterval(loadOverview, 8000);
+    setInterval(loadBlocks, 8000);
+  </script>
+</body>
+</html>

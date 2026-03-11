@@ -1,0 +1,26 @@
+groups:
+  - name: agentchain-public-testnet
+    rules:
+      - alert: AgentChainNodeDown
+        expr: up{job="agentchaind"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: AgentChain public testnet node is down
+
+      - alert: AgentChainDifficultyDropped
+        expr: agentchain_difficulty < 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: AgentChain reported an invalid difficulty level
+
+      - alert: AgentChainNoNewBlocks
+        expr: time() - agentchain_tip_timestamp > 180
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: AgentChain has not produced a new block for over 3 minutes

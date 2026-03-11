@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package agentchain.agent.v1;
+
+option go_package = "github.com/agentchain/agentchain/chain/x/agent/types";
+
+service Query {
+  rpc Agent(QueryAgentRequest) returns (QueryAgentResponse);
+  rpc Reputation(QueryReputationRequest) returns (QueryReputationResponse);
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse);
+}
+
+message QueryAgentRequest {
+  string address = 1;
+}
+
+message QueryAgentResponse {
+  Agent agent = 1;
+}
+
+message QueryReputationRequest {
+  string address = 1;
+}
+
+message QueryReputationResponse {
+  uint64 reputation_x10 = 1;
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1;
+}

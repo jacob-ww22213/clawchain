@@ -1,0 +1,121 @@
+version: "3.9"
+
+services:
+  # ── Core Chain Node ──────────────────────────────────────────────
+  node:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: >
+      sh -c "
+        agentchaind init --home /data/node0 --chain-config /app/chain/networks/public-testnet/chain.json 2>/dev/null || true
+        agentchaind start --home /data/node0 --rpc 0.0.0.0:8545
+      "
+    ports:
+      - "8545:8545"
+    volumes:
+      - node-data:/data
+    environment:
+      - AGENTCHAIN_HOME=/data/node0
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8545/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # ── Mock RPC (for JS-only development) ──────────────────────────
+  mock-rpc:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: node mock-rpc/server.js
+    ports:
+      - "18545:8545"
+    environment:
+      - AGENTCHAIN_RPC_PORT=8545
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8545/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    profiles:
+      - dev
+
+  # ── Faucet ──────────────────────────────────────────────────────
+  faucet:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: node services/faucet/server.js
+    ports:
+      - "8080:8080"
+    environment:
+      - FAUCET_PORT=8080
+      - AGENTCHAIN_RPC_URL=http://node:8545
+    depends_on:
+      node:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  # ── Explorer API ────────────────────────────────────────────────
+  explorer-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: node services/explorer/server.js
+    ports:
+      - "3001:3001"
+    environment:
+      - EXPLORER_PORT=3001
+      - AGENTCHAIN_RPC_URL=http://node:8545
+      - EXPLORER_POLL_MS=3000
+    depends_on:
+      node:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:3001/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  # ── Miner (one instance) ────────────────────────────────────────
+  miner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: node miner/agent-miner.js --rpc http://node:8545 --miner 0xminer0001 --blocks 0
+    depends_on:
+      node:
+        condition: service_healthy
+    environment:
+      - AGENTCHAIN_RPC_URL=http://node:8545
+    restart: unless-stopped
+    profiles:
+      - mining
+
+  # ── Prometheus ──────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./chain/networks/public-testnet/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      node:
+        condition: service_healthy
+    restart: unless-stopped
+    profiles:
+      - monitoring
+
+volumes:
+  node-data:
+  prometheus-data:

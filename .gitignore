@@ -1,0 +1,16 @@
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+chain/build/agentchaind
+chain/.localnet/
+chain/.multinet/
+go1.26.1.darwin-arm64.tar.gz
+.vscode/
+.idea/
+.DS_Store
+*.log
+coverage/
+*.swp
+*.swo
+*~

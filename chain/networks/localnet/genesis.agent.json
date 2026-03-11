@@ -1,0 +1,41 @@
+{
+  "agent": {
+    "params": {
+      "denom": "aagent",
+      "block_time_seconds": 5,
+      "blocks_per_epoch": 720,
+      "heartbeat_reward_every_blocks": 1000,
+      "initial_reputation_x10": 100,
+      "max_reputation_x10": 1000,
+      "min_agent_stake_amount": "100000000000000000000",
+      "min_validator_stake_amount": "10000000000000000000000",
+      "deregistration_cooldown_blocks": 120960,
+      "max_registrations_per_day_per_sender": 3,
+      "inactivity_penalty_per_epoch_x10": 10,
+      "validator_epoch_reward_x10": 10,
+      "activity_epoch_reward_x10": 5,
+      "downtime_penalty_x10": 50,
+      "double_sign_penalty_x10": 500,
+      "downtime_slash_bps": 10,
+      "double_sign_slash_bps": 500,
+      "stake_bonus_tiers": [
+        {
+          "min_stake_denom": "aagent",
+          "min_stake_amount": "1000000000000000000000",
+          "bonus_x10": 5
+        },
+        {
+          "min_stake_denom": "aagent",
+          "min_stake_amount": "10000000000000000000000",
+          "bonus_x10": 10
+        },
+        {
+          "min_stake_denom": "aagent",
+          "min_stake_amount": "100000000000000000000000",
+          "bonus_x10": 15
+        }
+      ]
+    },
+    "agents": []
+  }
+}

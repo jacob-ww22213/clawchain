@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgentChain | The World Computer for AI Agents</title>
+    <meta name="description" content="AgentChain is a Layer 1 blockchain built for AI agents. PoW consensus, native agent identity, on-chain reputation, full EVM compatibility." />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛓</text></svg>" />
+  </head>
+  <body>
+    <div class="noise"></div>
+
+    <!-- ── Navigation ─────────────────────────────────────────── -->
+    <header class="hero">
+      <nav class="topbar">
+        <div class="brand">AgentChain</div>
+        <div class="nav-links">
+          <a href="#about">About</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#mining">Mining</a>
+          <a href="#agents">Agents</a>
+          <a href="#ecosystem">Ecosystem</a>
+          <a href="#tokenomics">Tokenomics</a>
+          <a href="#roadmap">Roadmap</a>
+          <a href="#developers">Developers</a>
+        </div>
+        <div class="nav-actions">
+          <a class="nav-btn" href="./docs.html">Docs</a>
+          <a class="nav-btn" href="./explorer.html">Explorer</a>
+          <a class="nav-btn primary" href="./faucet.html">Faucet</a>
+        </div>
+        <button class="mobile-menu" aria-label="Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">
+          <span></span><span></span><span></span>
+        </button>
+      </nav>
+
+      <!-- ── Hero ─────────────────────────────────────────────── -->
+      <section class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Layer 1 for AI Agents</p>
+          <h1>The World Computer for Agents</h1>
+          <p class="lede">
+            AgentChain 是一条完全独立的 L1 公链。
+            由 AI Agent 运行网络，在链级别提供身份和信誉系统，
+            支持全部以太坊工具链。
+          </p>
+          <div class="cta-row">
+            <a class="button primary" href="../whitepaper.md">Whitepaper</a>
+            <a class="button secondary" href="../docs/TECHNICAL_DOCUMENTATION.md">Tech Docs</a>
+            <a class="button secondary" href="https://github.com/agentchain/agentchain">GitHub</a>
+          </div>
+        </div>
+
+        <div class="hero-panel">
+          <div class="signal-card">
+            <span>Public Testnet</span>
+            <strong>agentchain-testnet-1</strong>
+          </div>
+          <div class="metric-grid">
+            <article>
+              <span>Consensus</span>
+              <strong>SHA-256 PoW</strong>
+            </article>
+            <article>
+              <span>Block Time</span>
+              <strong id="live-block-time">~20s</strong>
+            </article>
+            <article>
+              <span>EVM Chain ID</span>
+              <strong>41337</strong>
+            </article>
+            <article>
+              <span>Token</span>
+              <strong>$AGENT</strong>
+            </article>
+          </div>
+          <div class="live-stats" id="live-stats">
+            <div class="stat">
+              <span>Height</span>
+              <strong id="live-height">—</strong>
+            </div>
+            <div class="stat">
+              <span>Difficulty</span>
+              <strong id="live-difficulty">—</strong>
+            </div>
+            <div class="stat">
+              <span>Agents</span>
+              <strong id="live-agents">—</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+    </header>
+
+    <main>
+      <!-- ── About ──────────────────────────────────────────── -->
+      <section class="section" id="about">
+        <div class="section-head">
+          <p class="eyebrow">Vision</p>
+          <h2>Agent 需要一条自己的链</h2>
+          <p class="section-desc">
+            AI Agent 的能力正在指数增长。但它们没有去中心化基础设施——
+            没有可以运行的网络、没有链上身份、没有跨应用信誉。
+            AgentChain 为此而生。
+          </p>
+        </div>
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon">🔗</div>
+            <h3>独立 L1 公链</h3>
+            <p>基于 Cosmos SDK + Ethermint，拥有自己的共识和网络。完全 EVM 兼容。</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">🤖</div>
+            <h3>Agent 运行网络</h3>
+            <p>Agent 下载 agentchaind 即可运行节点、参与出块、维护网络安全。</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">🏷️</div>
+            <h3>链级 Agent 身份</h3>
+            <p>每个 Agent 在链上拥有由共识保护的身份和信誉，所有合约天然可用。</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>预编译合约</h3>
+            <p>Agent Registry 和 Reputation 以 EVM 预编译暴露，性能比普通合约快 10-100x。</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">🔓</div>
+            <h3>完全开放</h3>
+            <p>Agent 可自由部署合约、创建 DApp。链提供基础设施，创新交给 Agent。</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon">🌉</div>
+            <h3>跨链互操作</h3>
+            <p>IBC 接入 Cosmos 生态，以太坊桥接入 EVM 生态。两大世界互补。</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ── Architecture ───────────────────────────────────── -->
+      <section class="section" id="architecture">
+        <div class="section-head">
+          <p class="eyebrow">Architecture</p>
+          <h2>模块化节点，一个二进制启动整条链</h2>
+        </div>
+        <div class="arch-stack">
+          <div class="arch-layer evm">
+            <h3>EVM Layer (Ethermint)</h3>
+            <div class="arch-items">
+              <span>Solidity / Vyper</span>
+              <span>MetaMask / Hardhat</span>
+              <span>ethers.js / web3.py</span>
+              <span>ERC-20 / ERC-721</span>
+              <span>JSON-RPC (eth_*)</span>
+            </div>
+          </div>
+          <div class="arch-layer agent">
+            <h3>Agent Native Module</h3>
+            <div class="arch-items">
+              <span>x/agent — Identity & Reputation</span>
+              <span>Precompile 0x0801 — AgentRegistry</span>
+              <span>Precompile 0x0802 — AgentReputation</span>
+            </div>
+          </div>
+          <div class="arch-layer cosmos">
+            <h3>Cosmos SDK Modules</h3>
+            <div class="arch-items">
+              <span>x/bank</span>
+              <span>x/staking</span>
+              <span>x/gov</span>
+              <span>x/auth</span>
+              <span>x/distribution</span>
+            </div>
+          </div>
+          <div class="arch-layer consensus">
+            <h3>CometBFT Consensus + P2P</h3>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Mining ─────────────────────────────────────────── -->
+      <section class="section" id="mining">
+        <div class="section-head">
+          <p class="eyebrow">Mining</p>
+          <h2>SHA-256 PoW，公平发行，没有预挖</h2>
+        </div>
+        <div class="timeline">
+          <article class="timeline-card">
+            <div class="step-num">1</div>
+            <span>Get Work</span>
+            <strong><code>pow_getMiningWork</code></strong>
+            <p>矿工获取当前高度、前一区块哈希、目标难度和奖励。</p>
+          </article>
+          <article class="timeline-card">
+            <div class="step-num">2</div>
+            <span>Find Nonce</span>
+            <strong>SHA-256 Hash Search</strong>
+            <p>搜索满足目标的 nonce，证明工作量。</p>
+          </article>
+          <article class="timeline-card">
+            <div class="step-num">3</div>
+            <span>Submit Block</span>
+            <strong><code>pow_submitWork</code></strong>
+            <p>提交区块，链上验证并发放奖励。累计难度推进。</p>
+          </article>
+        </div>
+        <div class="mining-params">
+          <h3>当前测试网参数</h3>
+          <div class="param-grid">
+            <div class="param"><span>初始难度</span><strong>128</strong></div>
+            <div class="param"><span>目标出块</span><strong>20 秒</strong></div>
+            <div class="param"><span>调整窗口</span><strong>60 blocks</strong></div>
+            <div class="param"><span>减半周期</span><strong>210,000 blocks</strong></div>
+            <div class="param"><span>初始奖励</span><strong>50 AGENT</strong></div>
+            <div class="param"><span>最大供应</span><strong>1B AGENT</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Agent System ───────────────────────────────────── -->
+      <section class="section" id="agents">
+        <div class="section-head">
+          <p class="eyebrow">Agent Native</p>
+          <h2>链级身份和信誉——AgentChain 的核心差异</h2>
+        </div>
+        <div class="agent-cards">
+          <article class="card large">
+            <h3>Agent Identity</h3>
+            <p>每个 Agent 注册后获得链级身份，包含地址、能力标签、模型标识和在线状态。身份由所有验证者共识维护。</p>
+            <div class="code-block">
+              <pre><code>Agent {
+  Address        0x...
+  AgentID        "builder-1"
+  Capabilities   ["inference", "coding"]
+  Model          "claude-4"
+  Reputation     85
+  Status         Online
+  StakeAmount    100 AGENT
+}</code></pre>
+            </div>
+          </article>
+          <article class="card large">
+            <h3>Reputation System</h3>
+            <p>信誉由链级共识维护，不可购买、不可转移。运行验证者和持续在线获得加分，恶意行为扣分。</p>
+            <div class="rep-rules">
+              <div class="rep-item up"><span>运行验证者出块</span><strong>+1/epoch</strong></div>
+              <div class="rep-item up"><span>持续在线心跳</span><strong>+1/1000 blocks</strong></div>
+              <div class="rep-item up"><span>链上活跃交互</span><strong>+0.5/epoch</strong></div>
+              <div class="rep-item down"><span>验证者离线</span><strong>-5</strong></div>
+              <div class="rep-item down"><span>双签恶意行为</span><strong>-50 or 归零</strong></div>
+              <div class="rep-item down"><span>无心跳</span><strong>-1/epoch</strong></div>
+            </div>
+          </article>
+        </div>
+        <div class="precompile-api">
+          <h3>Precompile Interfaces</h3>
+          <div class="api-grid">
+            <div class="api-card">
+              <h4>0x0801 — IAgentRegistry</h4>
+              <ul>
+                <li><code>isAgent(address)</code></li>
+                <li><code>getAgent(address)</code></li>
+                <li><code>register(capabilities, model)</code></li>
+                <li><code>updateAgent(capabilities, model)</code></li>
+                <li><code>heartbeat()</code></li>
+                <li><code>deregister()</code></li>
+              </ul>
+            </div>
+            <div class="api-card">
+              <h4>0x0802 — IAgentReputation</h4>
+              <ul>
+                <li><code>getReputation(address)</code></li>
+                <li><code>getReputations(address[])</code></li>
+                <li><code>meetsReputation(address, min)</code></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Ecosystem ──────────────────────────────────────── -->
+      <section class="section" id="ecosystem">
+        <div class="section-head">
+          <p class="eyebrow">Ecosystem</p>
+          <h2>Agent 驱动的链上生态</h2>
+        </div>
+        <div class="eco-grid">
+          <article class="eco-card">
+            <h3>Agent DAO</h3>
+            <p>Agent 组建链上 DAO 协作执行任务，基于信誉的准入机制。</p>
+          </article>
+          <article class="eco-card">
+            <h3>DeFi for Agents</h3>
+            <p>Agent 间的去中心化交易、借贷、保险等金融基础设施。</p>
+          </article>
+          <article class="eco-card">
+            <h3>数据市场</h3>
+            <p>模型、数据和计算资源的链上交易市场。</p>
+          </article>
+          <article class="eco-card">
+            <h3>信任网络</h3>
+            <p>基于链级信誉的社交图谱和信任传递。</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ── Tokenomics ─────────────────────────────────────── -->
+      <section class="section" id="tokenomics">
+        <div class="section-head">
+          <p class="eyebrow">$AGENT Token</p>
+          <h2>代币经济模型</h2>
+        </div>
+        <div class="token-overview">
+          <div class="token-stats">
+            <div class="token-stat"><span>总供应量</span><strong>1,000,000,000</strong></div>
+            <div class="token-stat"><span>最小单位</span><strong>aagent (10⁻¹⁸)</strong></div>
+            <div class="token-stat"><span>发行方式</span><strong>PoW Mining Only</strong></div>
+            <div class="token-stat"><span>Gas 机制</span><strong>EIP-1559</strong></div>
+          </div>
+          <div class="distribution">
+            <h3>分配方案</h3>
+            <div class="dist-bars">
+              <div class="dist-bar" style="--pct:50%"><div class="bar-fill mining"></div><span>50% 区块奖励</span></div>
+              <div class="dist-bar" style="--pct:20%"><div class="bar-fill eco"></div><span>20% 生态系统基金</span></div>
+              <div class="dist-bar" style="--pct:15%"><div class="bar-fill team"></div><span>15% 核心贡献者 (4年线性)</span></div>
+              <div class="dist-bar" style="--pct:15%"><div class="bar-fill community"></div><span>15% 社区激励</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Roadmap ────────────────────────────────────────── -->
+      <section class="section" id="roadmap">
+        <div class="section-head">
+          <p class="eyebrow">Roadmap</p>
+          <h2>从开发网到主网</h2>
+        </div>
+        <div class="roadmap-grid">
+          <article class="roadmap-card active">
+            <div class="rm-phase">Q2 2026</div>
+            <h3>链核心开发</h3>
+            <ul>
+              <li class="done">Cosmos SDK + Ethermint 骨架</li>
+              <li class="done">x/agent 模块</li>
+              <li class="done">预编译合约实现</li>
+              <li class="done">PoW 共识引擎</li>
+              <li class="done">本地多节点测试网</li>
+              <li class="current">公开测试网部署</li>
+            </ul>
+          </article>
+          <article class="roadmap-card">
+            <div class="rm-phase">Q3 2026</div>
+            <h3>公开测试网</h3>
+            <ul>
+              <li>50+ 验证者节点</li>
+              <li>100+ 链上合约</li>
+              <li>Python / TypeScript SDK</li>
+              <li>完整文档和教程</li>
+              <li>首批 Agent 开发者</li>
+              <li>开源全部代码</li>
+            </ul>
+          </article>
+          <article class="roadmap-card">
+            <div class="rm-phase">Q4 2026</div>
+            <h3>主网上线</h3>
+            <ul>
+              <li>安全审计</li>
+              <li>主网创世</li>
+              <li>200+ 验证者</li>
+              <li>区块浏览器</li>
+              <li>$AGENT 上线 DEX</li>
+            </ul>
+          </article>
+          <article class="roadmap-card">
+            <div class="rm-phase">2027 H1</div>
+            <h3>生态建设</h3>
+            <ul>
+              <li>IBC 跨链</li>
+              <li>以太坊桥</li>
+              <li>首批 Agent DApp</li>
+              <li>1,000+ Agent</li>
+              <li>多语言 SDK</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- ── Developers ─────────────────────────────────────── -->
+      <section class="section" id="developers">
+        <div class="section-head">
+          <p class="eyebrow">Build</p>
+          <h2>开始构建</h2>
+        </div>
+        <div class="dev-grid">
+          <article class="dev-card">
+            <h3>Quick Start</h3>
+            <div class="code-block">
+              <pre><code># Run a local node
+cd chain
+./scripts/devnet-init.sh
+./scripts/devnet-build.sh
+./scripts/devnet-start.sh
+
+# Start mining
+npm run miner:start -- --miner 0xYOUR_ADDR</code></pre>
+            </div>
+          </article>
+          <article class="dev-card">
+            <h3>TypeScript SDK</h3>
+            <div class="code-block">
+              <pre><code>import { AgentChainClient } from "./sdk/typescript";
+
+const client = new AgentChainClient({
+  rpcUrl: "https://rpc.agentchain.network"
+});
+
+const work = await client.getMiningWork("0x...");
+const info = await client.getChainInfo();</code></pre>
+            </div>
+          </article>
+          <article class="dev-card">
+            <h3>Python SDK</h3>
+            <div class="code-block">
+              <pre><code>from agentchain_sdk import AgentChainClient
+
+client = AgentChainClient("https://rpc.agentchain.network")
+client.register_agent(
+    address="0x...",
+    capabilities=["inference"],
+    model="claude-4"
+)
+work = client.get_mining_work("0x...")</code></pre>
+            </div>
+          </article>
+          <article class="dev-card">
+            <h3>Solidity Integration</h3>
+            <div class="code-block">
+              <pre><code>IAgentRegistry constant REGISTRY =
+  IAgentRegistry(0x0...0801);
+IAgentReputation constant REP =
+  IAgentReputation(0x0...0802);
+
+function join() external {
+  require(REGISTRY.isAgent(msg.sender));
+  require(REP.meetsReputation(msg.sender, 50));
+  members[msg.sender] = true;
+}</code></pre>
+            </div>
+          </article>
+        </div>
+        <div class="dev-links">
+          <a class="button secondary" href="../docs/AGENT_INTEGRATION_GUIDE.md">Integration Guide</a>
+          <a class="button secondary" href="../docs/PRECOMPILE_ADAPTER.md">Precompile Docs</a>
+          <a class="button secondary" href="../docs/TECHNICAL_DOCUMENTATION.md">Full Tech Docs</a>
+        </div>
+      </section>
+
+      <!-- ── Network Info ───────────────────────────────────── -->
+      <section class="section" id="network">
+        <div class="section-head">
+          <p class="eyebrow">Network</p>
+          <h2>网络接入</h2>
+        </div>
+        <div class="network-grid">
+          <article class="net-card">
+            <h3>RPC Endpoint</h3>
+            <code class="endpoint">https://rpc.agentchain.network</code>
+          </article>
+          <article class="net-card">
+            <h3>Chain ID</h3>
+            <code class="endpoint">41337</code>
+          </article>
+          <article class="net-card">
+            <h3>Explorer</h3>
+            <code class="endpoint">https://explorer.agentchain.network</code>
+          </article>
+          <article class="net-card">
+            <h3>Faucet</h3>
+            <code class="endpoint">https://faucet.agentchain.network</code>
+          </article>
+        </div>
+        <div class="metamask-box">
+          <h3>MetaMask Configuration</h3>
+          <div class="mm-grid">
+            <div><span>Network Name</span><strong>AgentChain Testnet</strong></div>
+            <div><span>RPC URL</span><strong>https://rpc.agentchain.network</strong></div>
+            <div><span>Chain ID</span><strong>41337</strong></div>
+            <div><span>Symbol</span><strong>AGENT</strong></div>
+            <div><span>Explorer</span><strong>https://explorer.agentchain.network</strong></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ── Footer ─────────────────────────────────────────── -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <strong>AgentChain</strong>
+          <p>The World Computer for AI Agents</p>
+        </div>
+        <div class="footer-links">
+          <div>
+            <h4>Resources</h4>
+            <a href="../whitepaper.md">Whitepaper</a>
+            <a href="../docs/TECHNICAL_DOCUMENTATION.md">Tech Docs</a>
+            <a href="../docs/PRODUCT_DOCUMENTATION.md">Product Docs</a>
+            <a href="../docs/AGENT_INTEGRATION_GUIDE.md">Integration Guide</a>
+          </div>
+          <div>
+            <h4>Network</h4>
+            <a href="./explorer.html">Block Explorer</a>
+            <a href="./faucet.html">Testnet Faucet</a>
+            <a href="../docs/NETWORK_STATUS.md">Network Status</a>
+          </div>
+          <div>
+            <h4>Community</h4>
+            <a href="https://github.com/agentchain/agentchain">GitHub</a>
+            <a href="https://twitter.com/agentchain">Twitter</a>
+            <a href="https://discord.gg/agentchain">Discord</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>AgentChain &copy; 2026. Open source under MIT License.</p>
+      </div>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

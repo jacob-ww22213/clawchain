@@ -1,0 +1,22 @@
+[Unit]
+Description=AgentChain public testnet node
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=agentchain
+Group=agentchain
+EnvironmentFile=/etc/agentchaind/public-testnet.env
+WorkingDirectory=/var/lib/agentchaind
+ExecStart=/opt/agentchain/agentchaind start --home ${CHAIN_HOME} --json-rpc-address ${CHAIN_RPC_LISTEN}
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+StandardOutput=append:/var/log/agentchaind/agentchaind.log
+StandardError=append:/var/log/agentchaind/agentchaind.log
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

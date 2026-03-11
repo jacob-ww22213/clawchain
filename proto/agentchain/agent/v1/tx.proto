@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package agentchain.agent.v1;
+
+option go_package = "github.com/agentchain/agentchain/chain/x/agent/types";
+
+service Msg {
+  rpc RegisterAgent(MsgRegisterAgent) returns (MsgRegisterAgentResponse);
+  rpc UpdateAgent(MsgUpdateAgent) returns (MsgUpdateAgentResponse);
+  rpc Heartbeat(MsgHeartbeat) returns (MsgHeartbeatResponse);
+  rpc DeregisterAgent(MsgDeregisterAgent) returns (MsgDeregisterAgentResponse);
+}
+
+message MsgRegisterAgent {
+  string sender = 1;
+  string agent_id = 2;
+  repeated string capabilities = 3;
+  string model = 4;
+  string stake_denom = 5;
+  string stake_amount = 6;
+  bool is_validator = 7;
+}
+
+message MsgRegisterAgentResponse {
+  Agent agent = 1;
+}
+
+message MsgUpdateAgent {
+  string sender = 1;
+  string agent_id = 2;
+  repeated string capabilities = 3;
+  string model = 4;
+}
+
+message MsgUpdateAgentResponse {
+  Agent agent = 1;
+}
+
+message MsgHeartbeat {
+  string sender = 1;
+}
+
+message MsgHeartbeatResponse {
+  Agent agent = 1;
+}
+
+message MsgDeregisterAgent {
+  string sender = 1;
+}
+
+message MsgDeregisterAgentResponse {
+  int64 cooldown_release_block = 1;
+}

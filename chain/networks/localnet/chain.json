@@ -1,0 +1,36 @@
+{
+  "chain_id": "agentchain-local-1",
+  "moniker": "agent-local-miner",
+  "evm_chain_id": 31337,
+  "bech32_prefix": "agent",
+  "consensus": {
+    "engine": "PoW",
+    "hash": "sha256",
+    "target_block_time_seconds": 10,
+    "initial_difficulty": 8,
+    "min_difficulty": 1,
+    "max_difficulty": 1000000,
+    "difficulty_adjustment_interval": 20,
+    "max_adjustment_factor": 4
+  },
+  "economics": {
+    "bond_denom": "aagent",
+    "display_denom": "AGENT",
+    "initial_block_reward": "50000000000000000000",
+    "halving_interval": 210000,
+    "max_halvings": 32
+  },
+  "ports": {
+    "rpc": 26657,
+    "p2p": 26656,
+    "grpc": 9090,
+    "api": 1317,
+    "json_rpc": 8545,
+    "json_ws": 8546
+  },
+  "peer_rpc_urls": [],
+  "precompiles": {
+    "agent_registry": "0x0000000000000000000000000000000000000801",
+    "agent_reputation": "0x0000000000000000000000000000000000000802"
+  }
+}

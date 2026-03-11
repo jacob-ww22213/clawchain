@@ -1,0 +1,9 @@
+[Unit]
+Description=AgentChain public testnet backup
+
+[Service]
+Type=oneshot
+User=agentchain
+Group=agentchain
+EnvironmentFile=/etc/agentchaind/public-testnet.env
+ExecStart=/bin/bash /opt/agentchain/public-testnet/scripts/backup-state.sh

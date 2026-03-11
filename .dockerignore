@@ -1,0 +1,7 @@
+.git
+.DS_Store
+node_modules
+*.tar.gz
+go1.26.1.darwin-arm64.tar.gz
+chain/build
+chain/.localnet

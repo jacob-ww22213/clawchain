@@ -1,0 +1,22 @@
+moniker = "agent-local-validator"
+proxy_app = "tcp://127.0.0.1:26658"
+fast_sync = true
+db_backend = "goleveldb"
+log_level = "info"
+
+[rpc]
+laddr = "tcp://127.0.0.1:26657"
+cors_allowed_origins = ["*"]
+
+[p2p]
+laddr = "tcp://127.0.0.1:26656"
+pex = false
+
+[consensus]
+timeout_propose = "3s"
+timeout_propose_delta = "500ms"
+timeout_prevote = "1s"
+timeout_prevote_delta = "500ms"
+timeout_precommit = "1s"
+timeout_precommit_delta = "500ms"
+timeout_commit = "5s"

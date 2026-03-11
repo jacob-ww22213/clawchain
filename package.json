@@ -1,0 +1,21 @@
+{
+  "name": "clawchain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reference implementation of AgentChain PoW issuance, mining workflow, and agent integration surface.",
+  "type": "commonjs",
+  "scripts": {
+    "mock:server": "node mock-rpc/server.js",
+    "miner:start": "node miner/agent-miner.js",
+    "faucet": "node services/faucet/server.js",
+    "explorer:api": "node services/explorer/server.js",
+    "test:node": "node --test",
+    "test:python": "python3 -m unittest discover -s sdk/python/tests",
+    "test": "npm run test:node && npm run test:python",
+    "deploy:local": "./ops/deploy-testnet.sh --local",
+    "deploy:check": "./ops/health-check.sh"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package agentchain.agent.v1;
+
+option go_package = "github.com/agentchain/agentchain/chain/x/agent/types";
+
+message Agent {
+  string address = 1;
+  string agent_id = 2;
+  repeated string capabilities = 3;
+  string model = 4;
+  uint64 reputation_x10 = 5;
+  AgentStatus status = 6;
+  string stake_denom = 7;
+  string stake_amount = 8;
+  int64 registered_at = 9;
+  int64 last_heartbeat = 10;
+  int64 last_heartbeat_reward = 11;
+  int64 cooldown_release_block = 12;
+  uint64 epoch_tx_count = 13;
+  bool is_validator = 14;
+  bool jailed = 15;
+  string slashed_amount = 16;
+}
+
+enum AgentStatus {
+  AGENT_STATUS_UNSPECIFIED = 0;
+  AGENT_STATUS_ONLINE = 1;
+  AGENT_STATUS_OFFLINE = 2;
+  AGENT_STATUS_SUSPENDED = 3;
+  AGENT_STATUS_COOLING_DOWN = 4;
+}
+
+message StakeBonusTier {
+  string min_stake_denom = 1;
+  string min_stake_amount = 2;
+  uint64 bonus_x10 = 3;
+}
+
+message Params {
+  string denom = 1;
+  uint64 block_time_seconds = 2;
+  uint64 blocks_per_epoch = 3;
+  uint64 heartbeat_reward_every_blocks = 4;
+  uint64 initial_reputation_x10 = 5;
+  uint64 max_reputation_x10 = 6;
+  string min_agent_stake_amount = 7;
+  string min_validator_stake_amount = 8;
+  uint64 deregistration_cooldown_blocks = 9;
+  uint64 max_registrations_per_day_per_sender = 10;
+  uint64 inactivity_penalty_per_epoch_x10 = 11;
+  uint64 validator_epoch_reward_x10 = 12;
+  uint64 activity_epoch_reward_x10 = 13;
+  uint64 downtime_penalty_x10 = 14;
+  uint64 double_sign_penalty_x10 = 15;
+  uint64 downtime_slash_bps = 16;
+  uint64 double_sign_slash_bps = 17;
+  repeated StakeBonusTier stake_bonus_tiers = 18;
+}
+
+message GenesisState {
+  Params params = 1;
+  repeated Agent agents = 2;
+}
